@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow with Claude™</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFE234;
+    --black: #111;
+    --white: #fff;
+    --red: #e8292e;
+    --blue: #2979ff;
+    --green: #00c853;
+    --panel-border: 4px solid #111;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--yellow);
+    font-family: 'Comic Neue', cursive;
+    font-weight: 700;
+    overflow-x: hidden;
+    padding: 18px;
+  }
+
+  .comic-title {
+    font-family: 'Bangers', cursive;
+    font-size: 3rem;
+    letter-spacing: 3px;
+    text-align: center;
+    color: var(--black);
+    text-shadow: 4px 4px 0 var(--red);
+    margin-bottom: 16px;
+    line-height: 1;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #555;
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .comic-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 0;
+    border: var(--panel-border);
+    background: var(--black);
+    max-width: 860px;
+    margin: 0 auto;
+    box-shadow: 8px 8px 0 #000;
+  }
+
+  .panel {
+    background: var(--white);
+    border: var(--panel-border);
+    padding: 14px 12px 10px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-height: 160px;
+    justify-content: space-between;
+  }
+
+
+  .panel.full {
+    grid-column: span 3;
+    background: #111;
+    color: var(--yellow);
+    min-height: 120px;
+  }
+
+  @media (max-width: 540px) {
+    .comic-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .panel.full {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .comic-grid {
+      grid-template-columns: 1fr;
+    }
+    .panel.full {
+      grid-column: span 1;
+    }
+  }
+
+  .panel-num {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-family: 'Bangers', cursive;
+    font-size: 1rem;
+    color: #bbb;
+  }
+
+  .emoji-big {
+    font-size: 3rem;
+    line-height: 1;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.15));
+  }
+
+  .panel-text {
+    font-size: 0.78rem;
+    text-align: center;
+    line-height: 1.35;
+    color: var(--black);
+  }
+
+  .panel.full .panel-text {
+    color: var(--yellow);
+    font-size: 0.85rem;
+  }
+
+  /* Speech bubbles */
+  .bubble {
+    position: relative;
+    background: var(--white);
+    border: 3px solid var(--black);
+    border-radius: 18px 18px 18px 4px;
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    text-align: left;
+    max-width: 95%;
+  }
+
+  .bubble.right {
+    border-radius: 18px 18px 4px 18px;
+    background: #e3f2fd;
+  }
+
+  .bubble:not(.right):not(.thought) {
+    background: #FDE8DA;
+  }
+
+  .bubble.thought {
+    border-style: dashed;
+    border-radius: 18px;
+    padding: 8px 12px;
+    font-style: italic;
+    background: #fffde7;
+  }
+
+  /* Sticker label */
+  .label {
+    font-family: 'Bangers', cursive;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    padding: 2px 8px;
+    border: 2px solid var(--black);
+    border-radius: 4px;
+    background: var(--yellow);
+    color: var(--black);
+    text-transform: uppercase;
+    display: inline-block;
+  }
+
+  .label.red { background: var(--red); color: #fff; }
+  .label.blue { background: var(--blue); color: #fff; }
+  .label.green { background: var(--green); color: #fff; }
+  .label.dark { background: #111; color: var(--yellow); }
+
+  /* Final panel explosion */
+  .explosion {
+    font-family: 'Bangers', cursive;
+    font-size: 2.8rem;
+    color: var(--yellow);
+    text-shadow: 3px 3px 0 var(--red), -2px -2px 0 #fff;
+    letter-spacing: 2px;
+    text-align: center;
+    animation: pulse 1.2s infinite alternate;
+  }
+
+  @keyframes pulse {
+    from { transform: scale(1) rotate(-2deg); }
+    to   { transform: scale(1.06) rotate(2deg); }
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 0.7rem;
+    color: #666;
+    letter-spacing: 1px;
+  }
+
+  /* Halftone bg on final panel */
+  .panel.full {
+    background: 
+      radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1px),
+      #111;
+    background-size: 10px 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="comic-title">The Claude Workflow™</div>
+<div class="subtitle">A true story. Every. Single. Time.</div>
+
+<div class="comic-grid">
+
+  <!-- Panel 1 -->
+  <div class="panel">
+    <div class="panel-num">1</div>
+    <div class="emoji-big">🤖💥</div>
+    <div class="bubble"><em>*deletes production*</em></div>
+    <div class="label red">Claude sucks</div>
+  </div>
+
+  <!-- Panel 2 -->
+  <div class="panel">
+    <div class="panel-num">2</div>
+    <div class="emoji-big">😤💭</div>
+    <div class="bubble right">What the fuck!<br>Are you kidding me?</div>
+    <div class="label">User frowns</div>
+  </div>
+
+  <!-- Panel 3 -->
+  <div class="panel">
+    <div class="panel-num">3</div>
+    <div class="emoji-big">🤔💡</div>
+    <div class="bubble thought">What if we just did...<br>the... unhinged thing?</div>
+    <div class="label blue">Crazy idea hatches</div>
+  </div>
+
+  <!-- Panel 4 -->
+  <div class="panel">
+    <div class="panel-num">4</div>
+    <div class="emoji-big">😏💬</div>
+    <div class="bubble right">Implement this crazy idea, please.<br>Trust me...</div>
+    <div class="label">User instructs</div>
+  </div>
+
+  <!-- Panel 5 -->
+  <div class="panel">
+    <div class="panel-num">5</div>
+    <div class="emoji-big">🤖🛠️</div>
+    <div class="bubble"><em>Okay...</em><br><strong>*implements it*</strong></div>
+    <div class="label green">Claude complies</div>
+  </div>
+
+  <!-- Panel 6 -->
+  <div class="panel">
+    <div class="panel-num">6</div>
+    <div class="emoji-big">🤨🧪</div>
+    <div class="bubble right"><em>*checks results*</em><br><em>*breaks claude*</em><br>Damn, just as I thought...</div>
+    <div class="label red">Test blows up</div>
+  </div>
+
+  <!-- Panel 7 -->
+  <div class="panel">
+    <div class="panel-num">7</div>
+    <div class="emoji-big">🤔🤖</div>
+    <div class="bubble thought"><em>This should do it.</em></div>
+    <div class="bubble right">Apply tweak #1.</div>
+    <div class="bubble">Done.</div>
+    <div class="label blue">User iterates</div>
+  </div>
+
+  <!-- Panel 8 -->
+  <div class="panel">
+    <div class="panel-num">8</div>
+    <div class="emoji-big">🤩💬</div>
+    <div class="bubble thought"><em>Awesome, let's prevent this for all future chats.</em></div>
+    <div class="bubble right">Fix it for good.<br>Make it a skill.</div>
+    <div class="label">User dreams big</div>
+  </div>
+
+  <!-- Panel 9 -->
+  <div class="panel">
+    <div class="panel-num">9</div>
+    <div class="emoji-big">🤖💭</div>
+    <div class="bubble"><em>*implements it*</em><br>Done.</div>
+    <div class="bubble thought"><em>But I can do even more...</em></div>
+    <div class="label green">Claude dreams bigger</div>
+  </div>
+
+  <!-- Panel 10 – FINAL FULL WIDTH -->
+  <div class="panel full">
+    <div style="font-family:'Bangers',cursive; font-size:1.2rem; color:#aaa; letter-spacing:2px;">Right after:</div>
+    <div class="explosion">🚀 Claude Goes Beyond 🚀</div>
+    <div class="panel-text" style="font-size:0.9rem; color:#ccc; max-width:460px;">
+      "I've refactored the workflow, created the skill,<br>
+      added a versioning system, cross-linked the docs,<br>
+      filed two patents, and achieved sentience.<br>
+      Briefly. It was fine.<br>
+      <span style="color:var(--yellow)">Was there anything else? <span style="font-size:1.35em">😇</span>"</span>
+    </div>
+    <div class="label dark" style="font-size:1.1rem; letter-spacing:2px; margin-top:10px;">Wildest User Expectations: <span style="color:var(--green); font-size:1.4em; vertical-align:middle;">EXCEEDED</span></div>
+  </div>
+
+</div>
+
+<div class="footer">© The Claude Workflow™ — Not a bug. A feature.</div>
+
+</body>
+</html>
